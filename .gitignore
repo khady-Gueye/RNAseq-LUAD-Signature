@@ -1,0 +1,27 @@
+# ============================================
+# Projet RNA-seq TCGA-LUAD
+# ============================================
+
+# Fichiers propres à RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.RDataTmp*
+
+# Données brutes et gros objets intermédiaires
+data/raw/
+data/processed/*.rds
+
+# Fichiers système macOS
+.DS_Store
+
+# Fichiers temporaires
+*.tmp
+*~
+
+# Figure créée automatiquement par R
+Rplot.pdf
+
+# Objets R de résultats (recréables à partir des scripts)
+results/**/*.rds

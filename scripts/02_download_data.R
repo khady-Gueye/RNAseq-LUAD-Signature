@@ -45,19 +45,22 @@ lung_project <- tcga_projects |>
 lung_project
 
 
-# création de l’objet :
+# Création de l'objet contenant les données RNA-seq du projet LUAD
 
   luad_rse <- create_rse(
     lung_project,
     type = "gene"
   )
   
-#  Puis vérifie :
+  # Première vérification de l'objet récupéré
   
 dim(luad_rse)
 assayNames(luad_rse)
 
-# Et inspecte les métadonnées utiles :
+
+# Recherche des colonnes de métadonnées qui peuvent être utiles
+# pour identifier les échantillons et leurs types
+
   grep(
     "project|disease|sample|type|cancer",
     colnames(colData(luad_rse)),
@@ -65,7 +68,7 @@ assayNames(luad_rse)
     ignore.case = TRUE
   )
   
-  #Sauvegarde ensuite l’objet :
+  #Sauvegarde de l’objet :
 
   dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
   
@@ -79,7 +82,7 @@ assayNames(luad_rse)
   
   table(sample_info$tcga.gdc_cases.samples.sample_type)
   
-  # Vérifie aussi les identifiants d’échantillons :
+  # Vérification des identifiants d'échantillons
   
     head(sample_info$tcga.gdc_cases.samples.submitter_id)
     
@@ -87,7 +90,7 @@ assayNames(luad_rse)
     
       sum(duplicated(sample_info$tcga.gdc_cases.samples.submitter_id))
       
-   # Ensuite, création d'une table simplifiée :
+# Ensuite, création d'une table simplifiée :
       
       metadata_luad <- sample_info |>
       dplyr::transmute(
@@ -95,7 +98,8 @@ assayNames(luad_rse)
         sample_type = tcga.gdc_cases.samples.sample_type,
         project = tcga.gdc_cases.project.project_id
       )
-    #Vérifie-la :
+ # Vérification de la table obtenue
+      
       head(metadata_luad)
       table(metadata_luad$sample_type)
       table(metadata_luad$project)
@@ -153,7 +157,7 @@ head(metadata_luad)
 
 #####
 
-#Filtre les groupes
+#Filtre des groupes
 luad_filtered <- luad_rse[
   ,
   colData(luad_rse)$tcga.gdc_cases.samples.sample_type %in%
@@ -186,7 +190,8 @@ luad_filtered <- luad_rse[
 table_patient[
     table_patient > 1
   ]
-#. Vérifier quels échantillons sont concernés 
+# Vérification du nombre d'échantillons conservés dans chaque groupe
+
 metadata_luad |>
   dplyr::filter(
     patient_id %in%

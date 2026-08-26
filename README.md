@@ -40,8 +40,7 @@ The project investigates whether the tumor transcriptome reveals characteristic 
 
 ## Dataset
 
-RNA-seq data were obtained from the **TCGA Lung Adenocarcinoma (TCGA-LUAD)** cohort through `recount3`.
-
+RNA-seq data from the **TCGA Lung Adenocarcinoma (TCGA-LUAD)** project [1] were accessed through `recount3` [2].
 Two biological conditions were retained:
 
 | Condition | Samples |
@@ -54,7 +53,7 @@ The analysis therefore compares:
 
 **Primary Tumor vs Solid Tissue Normal**
 
-The normal tissue group was used as the reference condition in the DESeq2 design.
+The normal tissue group was used as the reference condition in the DESeq2 [3] design.
 
 ---
 
@@ -120,7 +119,7 @@ Genes with very low expression were removed before statistical modeling to reduc
 
 ## 2. DESeq2 analysis
 
-Differential expression analysis was performed using **DESeq2**.
+Differential expression analysis was performed using **DESeq2** [3].
 
 The experimental design was:
 
@@ -153,9 +152,9 @@ The adjusted p-value controls the false discovery rate associated with testing t
 
 # Exploratory Analysis
 
-## Principal Component Analysis
+## Principal Component Analysis (PCA) [9]
 
-Variance Stabilizing Transformation (VST) was applied before PCA to make the expression variance more suitable for exploratory visualization.
+Variance Stabilizing Transformation (VST) [3] was applied before PCA to make the expression variance more suitable for exploratory visualization.
 
 ![PCA of TCGA-LUAD samples](results/figures/PCA_TCGA_LUAD.png)
 
@@ -204,12 +203,12 @@ Hierarchical clustering also illustrates the strong transcriptional differences 
 
 Differential expression provides a gene-level view of the disease.
 
-Functional enrichment analyses were therefore performed to determine whether groups of altered genes participate in common biological processes or pathways.
+Functional enrichment analyses were therefore performed using `clusterProfiler` [4] to determine whether groups of altered genes participate in common biological processes or pathways.
 
 Two complementary approaches were used:
 
 1. **Over-representation analysis (ORA)** using significant up- and downregulated genes.
-2. **Gene Set Enrichment Analysis (GSEA)** using the complete ranked gene list.
+2. **Gene Set Enrichment Analysis (GSEA)** [7] using the complete ranked gene list.
 
 ---
 
@@ -219,10 +218,9 @@ Two complementary approaches were used:
 
 ![GO enrichment of upregulated genes](results/functional_enrichment/GO/GO_BP_upregulated.png)
 
-GO Biological Process enrichment of tumor-upregulated genes identifies coordinated biological programs altered in lung adenocarcinoma.
+Gene Ontology (GO) Biological Process enrichment [5] of tumor-upregulated genes identifies coordinated biological programs altered in lung adenocarcinoma.
 
 These results help move from individual differentially expressed genes toward biological processes potentially associated with the tumor phenotype.
-
 ---
 
 ## Downregulated Genes
@@ -241,13 +239,13 @@ These results suggest that LUAD involves not only activation of tumor-associated
 
 ![KEGG enrichment of upregulated genes](results/functional_enrichment/KEGG/KEGG_upregulated.png)
 
-KEGG analysis highlights several pathways associated with genes overexpressed in tumor samples.
+KEGG analysis [6] highlights several pathways associated with genes overexpressed in tumor samples.
 
 Importantly, **Cell cycle** appears among the enriched pathways.
 
-Activation of cell-cycle-associated genes is biologically consistent with increased proliferation of cancer cells.
+Activation of cell-cycle-associated genes is biologically consistent with increased proliferation of cancer cells [8].
 
-Genes involved in cell-cycle progression and mitosis can therefore contribute to the strong transcriptomic differences observed between LUAD tumors and normal tissues.
+Genes involved in cell-cycle progression and mitosis can therefore contribute to the strong transcriptomic differences observed between LUAD tumors and normal tissues [8].
 
 ---
 
@@ -263,7 +261,7 @@ KEGG pathway names should be interpreted as curated molecular gene sets rather t
 
 # Gene Set Enrichment Analysis
 
-Unlike ORA, GSEA does not require selecting genes using a fixed differential-expression cutoff.
+Unlike ORA, GSEA [7] does not require selecting genes using a fixed differential-expression cutoff.
 
 Instead, all mapped genes are ranked according to their differential expression signal.
 
@@ -323,11 +321,11 @@ Several major biological patterns emerge.
 
 The enrichment of cell-cycle-associated genes and pathways is consistent with increased proliferative activity in tumor tissue.
 
-Cancer cells frequently deregulate mechanisms controlling cell-cycle progression, allowing sustained cell division.
+Cancer cells frequently deregulate mechanisms controlling cell-cycle progression, allowing sustained cell division [8].
 
 ### Remodeling of tissue organization
 
-Alterations involving extracellular matrix, vascular and structural biological processes suggest major changes in tissue organization and tumor microenvironment biology.
+Alterations involving extracellular matrix, vascular and structural biological processes suggest major changes in tissue organization and tumor microenvironment biology [8].
 
 ### Alteration of normal lung functions
 
@@ -335,7 +333,7 @@ Processes enriched among genes expressed at lower levels in tumors may reflect p
 
 ### Immune and signaling alterations
 
-Several enrichment results involve immune and signaling processes, suggesting modifications of interactions between tumor cells and their microenvironment.
+Several enrichment results involve immune and signaling processes, suggesting modifications of interactions between tumor cells and their microenvironment [8] .
 
 Overall, the results support a model in which LUAD is characterized by both the **activation of tumor-associated transcriptional programs** and the **disruption of normal lung biological functions**.
 
@@ -446,9 +444,9 @@ First, the number of tumor and normal samples is unbalanced (540 vs 59).
 
 Second, this analysis primarily models tumor status and does not systematically adjust for additional clinical or technical covariates.
 
-Third, bulk RNA-seq measures average expression across heterogeneous cell populations. Therefore, some observed differences may reflect changes in cellular composition in addition to transcriptional regulation within individual cell types.
+Third, bulk RNA-seq measures average expression across heterogeneous cell populations. Therefore, some observed differences may reflect changes in cellular composition in addition to transcriptional regulation within individual cell types [10].
 
-Finally, functional enrichment analyses identify associations between gene sets and biological annotations but do not by themselves demonstrate causal mechanisms.
+Finally, functional enrichment analyses identify associations between gene sets and biological annotations but do not by themselves demonstrate causal mechanisms [11].
 
 Future analyses could integrate clinical variables, survival information, independent cohorts, single-cell RNA-seq or other omics layers.
 
@@ -465,6 +463,43 @@ Differential expression, PCA, clustering, GO/KEGG enrichment and GSEA collective
 The project illustrates how large-scale public cancer transcriptomic datasets can be transformed into biologically interpretable results using reproducible bioinformatics workflows.
 
 ---
+
+## References
+
+1. The Cancer Genome Atlas Research Network. Comprehensive molecular profiling of lung adenocarcinoma. *Nature*. 2014;511:543–550. doi:10.1038/nature13385.
+
+2. Wilks C, Zheng SC, Chen FY, Charles R, Solomon B, Ling JP, Imada EL,
+  Zhang D, Joseph L, Leek JT, Jaffe AE, Nellore A, Collado-Torres L,
+  Hansen KD, Langmead B (2021). “recount3: summaries and queries for
+  large-scale RNA-seq expression and splicing.” _Genome Biol_.
+  doi:10.1186/s13059-021-02533-6
+  
+3. Love MI, Huber W, Anders S. Moderated estimation of fold change
+   and dispersion for RNA-seq data with DESeq2. *Genome Biology*.
+   2014;15:550. doi:10.1186/s13059-014-0550-8.
+   
+4. Yu G, Wang LG, Han Y, He QY. clusterProfiler: an R package for comparing biological themes among gene clusters.
+OMICS. 2012 May;16(5):284-7. doi: 10.1089/omi.2011.0118. Epub 2012 Mar 28. PMID: 22455463; PMCID: PMC3339379.
+  
+5. Gene Ontology Consortium, Aleksander SA, Balhoff J, Carbon S, et al. The Gene Ontology knowledgebase in 2023. 
+*Genetics*. 2023;224(1):iyad031. doi:10.1093/genetics/iyad031.
+
+6. Kanehisa M, Furumichi M, Sato Y, Matsuura Y, Ishiguro-Watanabe M. KEGG: biological systems database as a model of the real world. *Nucleic Acids Research*. 2025;53(D1):D672–D677. doi:10.1093/nar/gkae909.
+
+7. Subramanian A, Tamayo P, Mootha VK, Mukherjee S, Ebert BL, Gillette MA, Paulovich A, Pomeroy SL, Golub TR,
+Lander ES, Mesirov JP. Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles.
+Proc Natl Acad Sci U S A. 2005 Oct 25;102(43):15545-50. doi: 10.1073/pnas.0506580102. Epub 2005 Sep 30. PMID: 16199517; PMCID: PMC1239896.
+
+8. Hanahan D. Hallmarks of Cancer: New Dimensions. Cancer Discov. 2022 Jan;12(1):31-46. doi: 10.1158/2159-8290.CD-21-1059. PMID: 35022204.
+
+9. Pearson K. On Lines and Planes of Closest Fit to Systems of Points in Space. *Philosophical Magazine*. 1901;2(11):559–572. doi:10.1080/14786440109462720.
+
+10. Wang X, Park J, Susztak K, Zhang NR, Li M. Bulk tissue cell type deconvolution with multi-subject single-cell expression reference. *Nature Communications*. 2019;10:380. doi:10.1038/s41467-018-08023-x.
+
+11. Khatri P, Sirota M, Butte AJ. Ten Years of Pathway Analysis: Current Approaches and Outstanding Challenges. *PLoS Computational Biology*. 2012;8(2):e1002375. doi:10.1371/journal.pcbi.1002375.
+
+
+
 
 ## Author
 

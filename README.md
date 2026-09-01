@@ -10,7 +10,6 @@ The main goal was to identify genes and biological pathways that differ between 
 
 The analysis combines differential expression with exploratory and functional analyses, including PCA, Gene Ontology (GO), KEGG pathway enrichment and Gene Set Enrichment Analysis (GSEA).
 
-This work represents a first step toward identifying transcriptomic signatures associated with the LUAD tumor phenotype.
 ---
 
 ## At a Glance

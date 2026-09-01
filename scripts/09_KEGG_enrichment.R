@@ -1,23 +1,6 @@
-############################################################
 # Analyse d'enrichissement KEGG
-######################################################
 
-#######################################################
-# Objectif scientifique
-####################################################
 
-# Après avoir identifié les gènes différentiellement exprimés
-# et les processus biologiques enrichis (Gene Ontology),
-# nous cherchons maintenant à identifier les voies
-# moléculaires (KEGG pathways) significativement enrichies
-# chez les patients atteints d'un adénocarcinome pulmonaire
-# (TCGA-LUAD).
-#
-# L'objectif est de déterminer quelles voies de signalisation
-# sont les plus perturbées dans les cellules tumorales
-# par rapport aux tissus pulmonaires normaux.
-
-###################################################
 library(DESeq2)
 library(dplyr)
 
@@ -181,18 +164,6 @@ ggsave(
   dpi = 300
 )
 
-#Résumé du script
-cat("\n")
-cat("=====================================================\n")
-cat("Analyse KEGG terminée\n")
-cat("=====================================================\n")
-cat("Gènes sur-exprimés analysés :", length(genes_up), "\n")
-cat("Gènes sous-exprimés analysés :", length(genes_down), "\n")
-cat("Voies KEGG enrichies — sur-exprimés :", nrow(kegg_up_df), "\n")
-cat("Voies KEGG enrichies — sous-exprimés :", nrow(kegg_down_df), "\n")
-cat("Résultats enregistrés dans :\n")
-cat("results/functional_enrichment/KEGG/\n")
-cat("=====================================================\n")
 
 
 

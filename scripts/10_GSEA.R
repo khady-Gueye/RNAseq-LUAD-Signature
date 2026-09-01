@@ -1,22 +1,4 @@
-#########################################################
 # Gene Set Enrichment Analysis (GSEA)
-# Projet RNA-seq TCGA-LUAD
-###########################################################
-
-############################################################
-# Objectif scientifique
-###########################################################
-
-# Contrairement aux analyses GO et KEGG par surreprésentation,
-# la GSEA utilise l'ensemble des gènes classés selon leur
-# log2FoldChange.
-#
-# Elle permet d'identifier des processus biologiques ou des
-# voies moléculaires globalement enrichis vers les gènes
-# sur-exprimés ou sous-exprimés, sans dépendre d'un seuil
-# arbitraire de sélection.
-
-#####################################################
 
 
 library(DESeq2)
@@ -82,14 +64,6 @@ res_df <- res_df %>%
 
 #####################################################
 # Gestion des identifiants Entrez dupliqués
-############################
-
-# Plusieurs identifiants Ensembl peuvent parfois correspondre
-# au même Entrez ID.
-#
-# La GSEA doit utiliser un seul score par gène.
-# Pour chaque Entrez ID dupliqué, on conserve ici le gène
-# présentant la plus grande variation absolue de log2FC.
 
 res_gsea <- res_df %>%
   group_by(ENTREZID) %>%
@@ -131,29 +105,11 @@ sum(
   duplicated(names(geneList))
 )
 
-#####################################################
-# Résumé de la préparation
-##################################
 
-cat("\n")
-cat("=============================================\n")
-cat("Préparation de la GSEA terminée\n")
-cat("=============================================\n")
-cat(
-  "Nombre total de gènes classés :",
-  length(geneList),
-  "\n"
-)
-cat(
-  "Nombre d'identifiants dupliqués :",
-  sum(duplicated(names(geneList))),
-  "\n"
-)
-cat("=============================================\n")
 
 ############################################################
 # GSEA GO Biological Process
-############################################################
+
 
 gsea_go <- gseGO(
   geneList = geneList,
@@ -197,7 +153,7 @@ gsea_go_plot
 
 #####################################################
 #  GSEA KEGG
-###############################
+
 
 gsea_kegg <- gseKEGG(
   geneList = geneList,
@@ -304,40 +260,6 @@ ggsave(
   height = 7
 )
 
-############################################################
-#  Résumé final
-###############################
-
-cat("\n")
-cat("=====================================================\n")
-cat("Analyses GSEA terminées\n")
-cat("=====================================================\n")
-
-cat(
-  "Nombre de processus GO :",
-  nrow(gsea_go_df),
-  "\n"
-)
-
-cat(
-  "Nombre de voies KEGG :",
-  nrow(gsea_kegg_df),
-  "\n"
-)
-
-cat(
-  "Nombre de gènes utilisés :",
-  length(geneList),
-  "\n"
-)
-
-cat("\n")
-cat("Résultats enregistrés dans :\n")
-cat(
-  "results/functional_enrichment/GSEA/\n"
-)
-
-cat("=====================================================\n")
 
 
 list.files(

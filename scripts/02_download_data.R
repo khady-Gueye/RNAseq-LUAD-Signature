@@ -1,4 +1,3 @@
-# ============================================================
 # Projet : Pipeline RNA-seq pour l'identification
 #          de signatures biologiques dans TCGA-LUAD
 #
@@ -9,24 +8,15 @@
 # Interroger le Genomic Data Commons, télécharger les données
 # RNA-seq STAR-Counts de TCGA-LUAD et créer un objet
 # SummarizedExperiment reproductible.
-#
-# Entrée :
-# Données publiques TCGA-LUAD accessibles via le GDC
-#
-# Sorties :
-# data/raw/tcga_luad_star_counts.rds
-# data/metadata/gdc_query_results.csv
-# logs/01_download_sessionInfo.txt
-# ============================================================
+# ######################################################################@
 
-# Installatiion de recount3
 
 BiocManager::install("recount3") 
 library(recount3)
 library(SummarizedExperiment)
 library(dplyr)
 
-# Trouver le projet pulmonaire TCGA 
+# Projet pulmonaire TCGA 
 
 human_projects <- available_projects()
 
@@ -38,22 +28,16 @@ tcga_projects <- human_projects |>
 
 tcga_projects
 
-# Recherche pulmonaire avec 
 lung_project <- tcga_projects |>
   filter(project == "LUAD")
 
 lung_project
 
 
-# Création de l'objet contenant les données RNA-seq du projet LUAD
-
-  luad_rse <- create_rse(
+ luad_rse <- create_rse(
     lung_project,
     type = "gene"
   )
-  
-  # Première vérification de l'objet récupéré
-  
 dim(luad_rse)
 assayNames(luad_rse)
 

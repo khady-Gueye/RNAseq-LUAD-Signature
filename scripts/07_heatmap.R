@@ -1,7 +1,4 @@
-############################################################
 # Heatmap des gènes différentiellement exprimés
-# Projet RNA-seq TCGA-LUAD
-######################################################
 
 library(DESeq2)
 library(dplyr)
@@ -16,8 +13,6 @@ vsd <- readRDS("data/processed/vsd.rds")
 # readRDS("data/processed/dds.rds")
  class(dds)
 class(vsd)
-
-# Récupération des résultats DESeq2
 res <- results(
   dds,
   contrast = c(
@@ -29,11 +24,7 @@ res <- results(
 
 res_df <- as.data.frame(res)
 
-# Conserver l'identifiant Ensembl avec sa version
 res_df$ENSEMBL_VERSION <- rownames(res_df)
-
-# Retirer la version Ensembl
-# Exemple : ENSG00000131747.15 devient ENSG00000131747
 res_df$ENSEMBL <- sub(
   "\\..*$",
   "",
@@ -48,8 +39,6 @@ res_df$SYMBOL <- mapIds(
   column = "SYMBOL",
   multiVals = "first"
 )
-
-# Supprimer uniquement les lignes sans résultat statistique
 # On ne supprime pas les gènes sans symbole
 res_df <- res_df %>%
   filter(
@@ -80,31 +69,21 @@ gene_symbols <- res_sig$SYMBOL[
   match(top50, res_sig$ENSEMBL_VERSION)
 ]
 
-# Pour les gènes sans symbole, conserver l'identifiant Ensembl
 gene_symbols[is.na(gene_symbols) | gene_symbols == ""] <-
   top50[is.na(gene_symbols) | gene_symbols == ""]
-
-# Éviter les noms de lignes dupliqués
 gene_symbols <- make.unique(gene_symbols)
-
-# Remplacer les identifiants Ensembl par les symboles
 rownames(mat) <- gene_symbols
 
 # Standardisation de l'expression par gène
 # Chaque gène est centré et réduit indépendamment
 mat <- t(scale(t(mat)))
-
-# Vérifier qu'aucune valeur NA n'a été produite
 sum(is.na(mat))
-
 # Préparation de l'annotation des échantillons
 annotation_col <- data.frame(
   Condition = colData(vsd)$condition
 )
 
 rownames(annotation_col) <- colnames(mat)
-
-# Vérifier que l'ordre des annotations correspond aux colonnes
 identical(
   rownames(annotation_col),
   colnames(mat)

@@ -1,14 +1,4 @@
-# ============================================================
-# Projet : Pipeline RNA-seq TCGA-LUAD
 # Script : 04_quality_control.R
-#
-# Objectifs :
-# - transformer les comptages recount3 ;
-# - filtrer les gènes faiblement exprimés ;
-# - créer l'objet DESeq2 ;
-# - estimer les facteurs de taille ;
-# - produire l'objet VST pour le PCA et les heatmaps.
-# ============================================================
 
 
 # Chargement des packages
@@ -55,9 +45,6 @@ counts_transformed <- assay(
 dim(counts_transformed)
 
 counts_transformed[1:5, 1:5]
-
-
-# 4. Filtrer les gènes faiblement exprimés
 
 min_samples <- min(
   table(
@@ -119,8 +106,6 @@ dds <- DESeqDataSetFromMatrix(
 dds
 
 
-#  Vérifier les tailles de bibliothèques 
-
 library_size <- colSums(
   counts(dds)
 )
@@ -135,7 +120,7 @@ boxplot(
 )
 
 
-#  Estimer les facteurs de taille 
+#  Estimation des facteurs de taille 
 
 dds <- estimateSizeFactors(dds)
 
@@ -199,7 +184,7 @@ summary(sizeFactors(dds))
 
 # Création des données du PCA 
 
-# Extraire les coordonnées PCA à partir de l'objet VST
+# Extraction des coordonnées PCA à partir de l'objet VST
 pca_data <- plotPCA(
   vsd,
   intgroup = "condition",

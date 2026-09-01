@@ -1,7 +1,4 @@
-#########################################################
 # Analyse d'enrichissement Gene Ontology
-# Projet RNA-seq TCGA-LUAD
-############################################################
 
 library(DESeq2)
 library(dplyr)
@@ -256,17 +253,3 @@ list.files(
   "results/functional_enrichment/GO"
 )
 
-
-############################################################
-# Résumé de l'étape
-############################################################
-
-cat("\n")
-cat("=====================================================\n")
-cat("Analyse GO terminée\n")
-cat("=====================================================\n")
-cat("Nombre de termes GO (sur-exprimés) :", nrow(go_up_df), "\n")
-cat("Nombre de termes GO (sous-exprimés) :", nrow(go_down_df), "\n")
-cat("Résultats enregistrés dans :\n")
-cat("results/functional_enrichment/GO/\n")
-cat("=====================================================\n")

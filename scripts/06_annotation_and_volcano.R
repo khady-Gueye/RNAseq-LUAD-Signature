@@ -1,7 +1,6 @@
-#################################################
 # Annotation des résultats DESeq2
 # et préparation du Volcano Plot
-#################################################
+
 
 library(DESeq2)
 library(dplyr)

@@ -4,28 +4,53 @@
 
 This project explores transcriptomic differences between primary lung adenocarcinoma (LUAD) tumors and normal lung tissue using publicly available TCGA RNA-seq data.
 
-I developed this analysis as an end-to-end RNA-seq project, from data retrieval and preprocessing to differential expression and functional interpretation. My main goal was to identify genes and biological pathways that differ between tumor and normal lung samples, and then understand what these changes may represent biologically.
+In this project, I performed an RNA-seq analysis ranging from data retrieval and preprocessing to differential expression analysis and functional interpretation. 
 
-The analysis includes:
+The main goal was to identify genes and biological pathways that differ between tumor and normal lung samples and to understand the biological processes underlying these differences.
 
-- RNA-seq data retrieval and preprocessing
-- filtering of low-expressed genes
-- normalization and differential expression analysis with DESeq2
-- exploratory analysis using PCA
-- visualization of differentially expressed genes with a Volcano plot and heatmap
-- Gene Ontology (GO) enrichment
-- KEGG pathway enrichment
-- Gene Set Enrichment Analysis (GSEA)
+The analysis combines differential expression with exploratory and functional analyses, including PCA, Gene Ontology (GO), KEGG pathway enrichment and Gene Set Enrichment Analysis (GSEA).
+
+This work represents a first step toward identifying transcriptomic signatures associated with the LUAD tumor phenotype.
+---
+
+## At a Glance
+
+- **Dataset:** TCGA-LUAD RNA-seq data accessed through `recount3`
+- **Samples:** 599 (540 primary tumors and 59 normal lung tissues)
+- **Comparison:** Primary Tumor vs Solid Tissue Normal
+- **Differential expression:** `DESeq2`
+- **Functional analysis:** GO, KEGG and GSEA using `clusterProfiler`
+- **Significance thresholds:** adjusted p-value < 0.05 and |log2FoldChange| > 1
+- **Differentially expressed genes:** 7,760
+
+---
+
+## Key Results
+
+Using the selected differential-expression thresholds, **7,760 genes were differentially expressed** between primary tumors and normal lung tissues:
+
+- **5,247 genes were upregulated** in tumor samples
+- **2,513 genes were downregulated** in tumor samples
+
+The PCA showed an overall transcriptomic separation between tumor and normal samples.
+
+Functional enrichment analyses highlighted several biological patterns:
+
+- **Cell-cycle and proliferation-related processes** were strongly represented among genes expressed at higher levels in tumors.
+- Several **vascular, circulatory and cilia-associated processes** were associated with genes expressed at lower levels in tumors.
+- GSEA identified coordinated changes across the ranked gene list, with **1,345 significant GO Biological Processes** and **119 significant KEGG pathways**.
+
+Together, these results suggest that LUAD tumors are characterized by both activation of tumor-associated transcriptional programs and alteration of biological functions normally present in lung tissue.
 
 ---
 
 ## Biological Question
 
-The main question I wanted to address was:
+The main question addressed in this project was:
 
 **Which genes and biological pathways are differentially regulated between primary lung adenocarcinoma tumors and normal lung tissues?**
 
-Beyond identifying individual differentially expressed genes, I was particularly interested in determining whether the observed changes were associated with biological processes such as cell proliferation, cell cycle regulation, tissue organization, immune processes, vascular biology and signaling.
+Beyond identifying individual differentially expressed genes, I wanted to determine whether the observed transcriptional changes were associated with broader biological processes, particularly those related to cell proliferation, cell-cycle regulation, tissue organization, vascular biology, immune processes and signaling.
 
 ---
 
@@ -33,7 +58,7 @@ Beyond identifying individual differentially expressed genes, I was particularly
 
 RNA-seq data from the **TCGA Lung Adenocarcinoma (TCGA-LUAD)** project [1] were accessed through `recount3` [2].
 
-I retained two sample groups for the analysis:
+Two sample groups were retained:
 
 | Condition | Samples |
 |---|---:|
@@ -41,7 +66,7 @@ I retained two sample groups for the analysis:
 | Solid Tissue Normal | 59 |
 | **Total** | **599** |
 
-The final comparison was therefore:
+The final comparison was:
 
 **Primary Tumor vs Solid Tissue Normal**
 
@@ -50,8 +75,6 @@ Normal lung tissue was used as the reference condition for the DESeq2 [3] analys
 ---
 
 ## Analysis Workflow
-
-The main steps of the analysis were:
 
 ```text
 TCGA-LUAD / recount3
@@ -99,17 +122,17 @@ VST transformation      Differential expression
 
 # Methods
 
-## 1. RNA-seq preprocessing
+## 1. RNA-seq Preprocessing
 
-The TCGA-LUAD RNA-seq data were retrieved using `recount3`.
+TCGA-LUAD RNA-seq data were retrieved using `recount3` [2].
 
-The recount3 count representation was transformed into count values that could be used for the downstream RNA-seq analysis.
+The recount3 count representation was transformed into count values suitable for downstream analysis.
 
-Before creating the DESeq2 dataset, I removed genes with very low expression. This filtering step reduces the number of genes carrying little information and avoids testing genes with insufficient counts.
+Genes with very low expression were removed before statistical modeling to reduce noise and avoid testing genes with insufficient information.
 
 ---
 
-## 2. Differential expression with DESeq2
+## 2. Differential Expression Analysis
 
 Differential expression analysis was performed using **DESeq2** [3].
 
@@ -126,19 +149,19 @@ Reference = Solid Tissue Normal
 Comparison = Primary Tumor
 ```
 
-With this comparison:
+Therefore:
 
-- a positive `log2FoldChange` indicates higher expression in tumor samples;
-- a negative `log2FoldChange` indicates lower expression in tumor samples.
+- positive `log2FoldChange` = higher expression in tumors
+- negative `log2FoldChange` = lower expression in tumors
 
-For this project, I considered a gene differentially expressed when it met both of the following criteria:
+Genes were considered differentially expressed when they met both criteria:
 
 ```text
 adjusted p-value < 0.05
 |log2FoldChange| > 1
 ```
 
-The adjusted p-value was used to account for multiple testing across the large number of genes analyzed.
+Using these thresholds, **7,760 genes** were identified as differentially expressed, including **5,247 upregulated** and **2,513 downregulated** genes in tumors.
 
 ---
 
@@ -146,15 +169,15 @@ The adjusted p-value was used to account for multiple testing across the large n
 
 ## Principal Component Analysis (PCA) [9]
 
-Before performing PCA, I applied the Variance Stabilizing Transformation (VST) implemented in DESeq2 [3].
+Variance Stabilizing Transformation (VST) from DESeq2 [3] was applied before PCA.
 
 ![PCA of TCGA-LUAD samples](results/figures/PCA_TCGA_LUAD.png)
 
-The PCA shows a clear overall separation between primary tumor and normal lung samples.
+The PCA shows an overall separation between primary tumor and normal lung samples.
 
 PC1 explains approximately **15%** of the variance and PC2 approximately **9%**.
 
-The tumor samples remain more heterogeneous than the normal samples, which is expected given the biological variability between tumors. However, the overall separation suggests that tumor status is an important source of transcriptomic variation in this dataset.
+Tumor samples show greater dispersion than normal samples, reflecting substantial heterogeneity within the tumor group. Despite this variability, the overall separation indicates that tumor status is an important source of transcriptomic variation in the dataset.
 
 ---
 
@@ -164,42 +187,41 @@ The tumor samples remain more heterogeneous than the normal samples, which is ex
 
 ![Volcano plot](results/figures/volcano_plot.png)
 
-The Volcano plot provides an overview of the differential expression results by combining the magnitude of expression change with statistical significance.
-
-The thresholds used were:
+The Volcano plot summarizes the differential expression results using the selected thresholds:
 
 ```text
 padj < 0.05
 |log2FoldChange| > 1
 ```
 
-Genes on the positive side of the log2 fold-change axis are expressed at higher levels in tumors, while genes on the negative side are expressed at lower levels in tumors.
+A total of **7,760 differentially expressed genes** were identified:
 
-A large number of genes show substantial differences between the two groups, indicating broad transcriptional changes between LUAD tumors and normal lung tissue.
+- **5,247 upregulated genes**
+- **2,513 downregulated genes**
+
+The large number of differentially expressed genes highlights extensive transcriptional differences between LUAD tumors and normal lung tissue.
 
 ---
 
 ## Heatmap of the Top 50 Differentially Expressed Genes
 
-To visualize some of the strongest expression differences, I selected the 50 most statistically significant differentially expressed genes.
-
-Expression values were obtained from the VST-transformed data and standardized by gene before visualization.
+The 50 most statistically significant differentially expressed genes were selected and visualized using VST-transformed expression values standardized by gene.
 
 ![Heatmap of top 50 differentially expressed genes](results/figures/heatmap_top50.png)
 
 The heatmap shows distinct expression patterns between tumor and normal samples.
 
-The clustering also illustrates that many of these highly significant genes have markedly different expression profiles between the two conditions.
+Hierarchical clustering further illustrates the strong transcriptional differences between the two groups.
 
 ---
 
 # Functional Enrichment Analysis
 
-Differential expression identifies individual genes that change between tumor and normal samples, but I also wanted to understand whether these genes were involved in common biological functions.
+Differential expression identifies individual genes that change between tumor and normal samples. I also wanted to determine whether these genes were involved in common biological functions.
 
-I therefore performed functional enrichment analyses using `clusterProfiler` [4].
+Functional enrichment analyses were therefore performed using `clusterProfiler` [4].
 
-I used two complementary approaches:
+Two complementary approaches were used:
 
 1. **Over-representation analysis (ORA)** on significant upregulated and downregulated genes.
 2. **Gene Set Enrichment Analysis (GSEA)** [7] using the complete ranked gene list.
@@ -212,9 +234,9 @@ I used two complementary approaches:
 
 ![GO enrichment of upregulated genes](results/functional_enrichment/GO/GO_BP_upregulated.png)
 
-Gene Ontology (GO) Biological Process enrichment [5] was used to examine the biological functions associated with genes expressed at higher levels in tumors.
+Gene Ontology (GO) Biological Process enrichment [5] was used to identify biological processes represented among genes expressed at higher levels in tumors.
 
-Rather than interpreting each differentially expressed gene separately, this analysis helped identify groups of genes participating in related biological processes.
+This analysis allowed individual differential-expression results to be grouped into broader biological functions associated with the tumor phenotype.
 
 ---
 
@@ -224,7 +246,7 @@ Rather than interpreting each differentially expressed gene separately, this ana
 
 Among genes expressed at lower levels in tumors, several enriched processes were related to vascular, circulatory and cilia-associated functions.
 
-These results suggest that the differences between LUAD tumors and normal lung tissue involve not only the activation of tumor-associated programs, but also changes in biological functions normally present in lung tissue.
+These results suggest that LUAD involves not only activation of tumor-associated programs but also changes in biological functions characteristic of normal lung tissue.
 
 ---
 
@@ -234,11 +256,11 @@ These results suggest that the differences between LUAD tumors and normal lung t
 
 ![KEGG enrichment of upregulated genes](results/functional_enrichment/KEGG/KEGG_upregulated.png)
 
-KEGG pathway analysis [6] identified several pathways associated with genes expressed at higher levels in tumor samples.
+KEGG pathway analysis [6] identified several pathways associated with genes expressed at higher levels in tumors.
 
-One result that particularly stood out was the enrichment of the **Cell cycle** pathway.
+Among the enriched pathways, **Cell cycle** stood out as an important signal.
 
-This is biologically consistent with increased proliferative activity in cancer cells [8]. Genes involved in cell-cycle progression and mitosis may therefore contribute to some of the strong transcriptomic differences observed between LUAD tumors and normal lung tissue [8].
+This is consistent with increased proliferative activity in cancer cells [8]. Genes involved in cell-cycle progression and mitosis may therefore contribute to the strong transcriptomic differences observed between LUAD tumors and normal lung tissue.
 
 ---
 
@@ -246,19 +268,19 @@ This is biologically consistent with increased proliferative activity in cancer 
 
 ![KEGG enrichment of downregulated genes](results/functional_enrichment/KEGG/KEGG_downregulated.png)
 
-The analysis of genes expressed at lower levels in tumors identified additional KEGG pathways that differ between tumor and normal lung samples.
+The analysis of genes expressed at lower levels in tumors identified additional pathways that differed from normal lung tissue.
 
-An important point when interpreting these results is that KEGG pathway names represent curated molecular gene sets. The presence of a disease-related pathway name in an enrichment result does not mean that the corresponding disease is present in the samples.
+KEGG pathway names represent curated molecular gene sets. A disease-related pathway appearing in an enrichment result should therefore not be interpreted as evidence that the corresponding disease is present in the samples.
 
 ---
 
 # Gene Set Enrichment Analysis
 
-The ORA analyses above depend on a predefined significance threshold. I therefore also performed **GSEA** [7], which uses the complete ranked gene list rather than only genes passing the differential-expression cutoffs.
+The ORA analyses rely on predefined significance thresholds. To complement this approach, I performed **GSEA** [7] using the complete ranked gene list.
 
 Genes were ranked according to their `log2FoldChange`.
 
-After mapping Ensembl identifiers to Entrez identifiers and removing duplicated mappings, the final ranked list contained:
+After mapping Ensembl identifiers to Entrez identifiers and resolving duplicated mappings, the final ranked list contained:
 
 **20,853 unique genes**
 
@@ -268,7 +290,7 @@ with:
 Duplicated Entrez IDs = 0
 ```
 
-I used the same ranked list for both GO Biological Process and KEGG GSEA.
+The same ranked list was used for GO Biological Process and KEGG GSEA.
 
 ---
 
@@ -282,11 +304,11 @@ at the selected significance threshold.
 
 ![GSEA GO Biological Process](results/functional_enrichment/GSEA/GSEA_GO_dotplot.png)
 
-The results include biological processes enriched at both ends of the ranked gene list.
+Biological processes were enriched at both ends of the ranked gene list.
 
-A positive enrichment score corresponds to processes enriched toward genes with positive tumor-versus-normal log2 fold changes. A negative score corresponds to processes enriched toward genes with negative log2 fold changes.
+A positive enrichment score corresponds to processes enriched toward genes with positive tumor-versus-normal log2 fold changes, whereas a negative score corresponds to processes enriched toward genes with negative log2 fold changes.
 
-This analysis allowed me to examine coordinated biological changes across the full ranked gene list, including genes that did not pass the fold-change threshold used for the ORA analysis.
+This analysis allowed me to examine coordinated biological changes across the full ranked gene list, including genes that did not pass the fold-change threshold used for ORA.
 
 ---
 
@@ -300,39 +322,77 @@ at the selected significance threshold.
 
 ![GSEA KEGG](results/functional_enrichment/GSEA/GSEA_KEGG_dotplot.png)
 
-These results complement the previous KEGG over-representation analysis by looking for coordinated pathway-level changes across all ranked genes rather than only the significant subset.
+The KEGG GSEA complements the over-representation analysis by identifying coordinated pathway-level changes across the full ranked gene list.
 
 ---
 
 # Biological Interpretation
 
-Looking at the differential expression and enrichment results together, several biological patterns emerge from the tumor-versus-normal comparison.
+By comparing the differential expression and functional enrichment results, several biological patterns emerge.
 
-### Increased proliferative activity
+### Increased Proliferative Activity
 
-One of the clearest findings is the enrichment of genes and pathways related to the cell cycle.
+One of the clearest signals is the enrichment of genes and pathways related to the **cell cycle**.
 
 This is consistent with increased proliferative activity in tumor tissue and with the known deregulation of mechanisms controlling cell-cycle progression in cancer [8].
 
-### Changes in tissue organization
+### Changes in Tissue Organization
 
 Several enrichment results involve extracellular matrix, vascular and structural processes.
 
 These changes may reflect remodeling of tissue organization and the tumor microenvironment [8].
 
-### Alteration of normal lung functions
+### Alteration of Normal Lung Functions
 
-Some of the processes associated with genes expressed at lower levels in tumors are linked to functions normally found in lung tissue, including vascular and cilia-associated processes.
+Several processes associated with genes expressed at lower levels in tumors are related to functions normally found in lung tissue, particularly vascular and cilia-associated processes.
 
 This may reflect both changes in normal lung functions and differences in cellular composition between tumor and normal tissue.
 
-### Immune and signaling processes
+### Immune and Signaling Processes
 
 Immune and signaling-related processes also appear among the enrichment results.
 
-These findings suggest that the transcriptomic differences are not restricted to tumor-cell proliferation and may also involve changes in interactions between tumor cells and their surrounding microenvironment [8].
+These findings suggest that the transcriptional differences are not restricted to tumor-cell proliferation and may also involve interactions between tumor cells and their surrounding microenvironment [8].
 
-Overall, the results point to two broad patterns: activation of transcriptional programs associated with the tumor phenotype and alteration of biological functions characteristic of normal lung tissue.
+Overall, two broad patterns emerge from the analysis: **activation of tumor-associated transcriptional programs** and **alteration of biological functions characteristic of normal lung tissue**.
+
+---
+
+# Limitations and Perspectives
+
+Several limitations should be considered when interpreting these results.
+
+First, the two groups are unbalanced, with **540 tumor samples and 59 normal samples**.
+
+Second, the current analysis mainly models tumor status. Additional clinical or technical variables were not systematically included as covariates in the differential expression model.
+
+Another limitation comes from the use of bulk RNA-seq. Expression values represent an average across heterogeneous cell populations, meaning that some differences between tumor and normal tissue may reflect changes in cellular composition as well as transcriptional regulation within individual cell types [10].
+
+Finally, enrichment analyses identify associations between groups of genes and biological annotations. They help generate and interpret biological hypotheses but do not by themselves demonstrate causal mechanisms [11].
+
+Possible extensions of this work include:
+
+- integration of clinical and survival data;
+- validation in an independent LUAD cohort;
+- selection and validation of candidate transcriptomic signatures;
+- comparison with single-cell RNA-seq data;
+- integration of additional omics layers.
+
+---
+
+# Reproducibility
+
+Raw data and large intermediate R objects are not stored directly in this repository.
+
+The analysis scripts document the steps used to retrieve, preprocess and analyze the publicly available TCGA-LUAD data.
+
+Scripts are numbered according to their intended execution order.
+
+Session information generated during data acquisition is available in:
+
+```text
+logs/01_download_sessionInfo.txt
+```
 
 ---
 
@@ -417,47 +477,7 @@ The analysis was performed in **R** using:
 
 ---
 
-# Reproducibility
-
-The raw data and large intermediate R objects are not stored directly in this repository.
-
-Instead, the scripts document the different steps used to retrieve and process the public TCGA-LUAD data. They are numbered according to the order in which the analysis was performed.
-
-Session information generated during data acquisition is available in:
-
-```text
-logs/01_download_sessionInfo.txt
-```
-
----
-
-# Limitations
-
-There are several limitations to keep in mind when interpreting these results.
-
-First, the two groups are unbalanced, with **540 tumor samples compared with 59 normal samples**.
-
-Second, the current analysis focuses mainly on tumor status. Other clinical and technical variables were not systematically included as covariates in the differential expression model.
-
-Another important limitation comes from the use of bulk RNA-seq. The expression measured in each sample represents an average across heterogeneous cell populations. Some of the differences observed between tumor and normal tissue may therefore reflect changes in cellular composition as well as transcriptional regulation within individual cell types [10].
-
-Finally, enrichment analyses identify associations between groups of genes and biological annotations. They are useful for generating and interpreting biological hypotheses, but they do not by themselves demonstrate causal mechanisms [11].
-
-Possible extensions of this project include integrating clinical and survival data, validating the results in an independent cohort, and comparing the bulk RNA-seq results with single-cell or other omics data.
-
----
-
-# Conclusion
-
-This project allowed me to build and apply a complete RNA-seq analysis workflow to a large public cancer dataset, from data preprocessing to biological interpretation.
-
-The comparison of **540 primary LUAD tumors and 59 normal lung samples** showed clear transcriptomic differences between the two groups. Differential expression and functional enrichment highlighted changes involving cell proliferation, the cell cycle, tissue organization, vascular biology, immune processes and signaling.
-
-Beyond identifying differentially expressed genes, an important part of this project was learning how to connect statistical RNA-seq results with their biological meaning while keeping the limitations of bulk transcriptomic data in mind.
-
----
-
-## References
+# References
 
 1. The Cancer Genome Atlas Research Network. Comprehensive molecular profiling of lung adenocarcinoma. *Nature*. 2014;511:543–550. doi:10.1038/nature13385.
 

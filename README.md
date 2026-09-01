@@ -25,25 +25,6 @@ This work represents a first step toward identifying transcriptomic signatures a
 
 ---
 
-# ## Key Results
-# 
-# Using the selected differential-expression thresholds, **7,760 genes were differentially expressed** between primary tumors and normal lung tissues:
-# 
-# - **5,247 genes were upregulated** in tumor samples
-# - **2,513 genes were downregulated** in tumor samples
-# 
-# The PCA showed an overall transcriptomic separation between tumor and normal samples.
-# 
-# Functional enrichment analyses highlighted several biological patterns:
-# 
-# - **Cell-cycle and proliferation-related processes** were strongly represented among genes expressed at higher levels in tumors.
-# - Several **vascular, circulatory and cilia-associated processes** were associated with genes expressed at lower levels in tumors.
-# - GSEA identified coordinated changes across the ranked gene list, with **1,345 significant GO Biological Processes** and **119 significant KEGG pathways**.
-# 
-# Together, these results suggest that LUAD tumors are characterized by both activation of tumor-associated transcriptional programs and alteration of biological functions normally present in lung tissue.
-
----
-
 ## Biological Question
 
 The main question addressed in this project was:
